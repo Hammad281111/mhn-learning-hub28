@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MHN Learning Hub | CIT Programming & Foundations</title>
+<style>
+:root{--navy:#14243b;--blue:#315efb;--bg:#f4f7fb;--ink:#172338;--muted:#718096;--line:#e5eaf2;--green:#16865b;--orange:#b87510;--red:#c44747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#14243b,#294d7c);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:23px;font-weight:800}.brand span{color:#9eb6ff}.sub{font-size:13px;color:#d1dced;margin-top:5px}
+header button{background:white;color:#20385d;border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:7px;padding:12px 5%;background:#fff;border-bottom:1px solid var(--line);overflow:auto}
+nav button{border:0;background:transparent;padding:10px 13px;border-radius:8px;color:#52627a;font-weight:bold;cursor:pointer;white-space:nowrap}
+nav button.active{background:#edf2ff;color:var(--blue)}
+main{max-width:1250px;margin:26px auto;padding:0 20px}.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 6px}.lead{font-size:14px;color:var(--muted);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px;margin:18px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 3px 14px #182b4608}
+.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:28px;font-weight:800;margin-top:8px}.metric-note{font-size:12px;color:var(--muted);margin-top:4px}
+.panel{margin-bottom:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}h2{font-size:17px;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:bold;color:#43516a;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #dce3ed;border-radius:8px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:65px}.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}.btn.secondary{background:#edf2ff;color:var(--blue)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:6px 8px;font-size:11px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}th{background:#f8faff;color:#66758b}td{color:#29374d}
+.pill{display:inline-block;padding:5px 8px;border-radius:30px;font-size:10px;font-weight:800;white-space:nowrap}.yes{background:#e6f6ee;color:var(--green)}.no{background:#fff0f0;color:var(--red)}.pending{background:#fff5e5;color:var(--orange)}.info{background:#edf2ff;color:var(--blue)}
+.notice{background:#fff8e8;color:#80520e;padding:12px 14px;border-radius:9px;font-size:13px;line-height:1.5;margin-bottom:16px}
+.reason{font-size:11px;color:var(--red);line-height:1.45;max-width:220px}.good{font-size:11px;color:var(--green)}.muted{font-size:12px;color:var(--muted)}.empty{text-align:center;padding:25px;color:var(--muted)}
+.barline{height:8px;background:#edf1f7;border-radius:10px;overflow:hidden;margin-top:6px}.barline span{display:block;height:100%;background:#315efb}
+footer{text-align:center;padding:24px;color:#8491a4;font-size:12px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}@media print{
+      body{background:#fff}.no-print,header,nav,footer,main>section:not(#verify){display:none!important}
+      #verify{display:block!important}#verify>h1,#verify>.lead,#verify>.panel{display:none!important}
+      #certificateArea{display:block!important}.certificate{border:8px double #243c60!important;box-shadow:none!important;page-break-inside:avoid;margin:10px auto!important}
+      .certificate button{display:none!important}
+    }
+    @media(max-width:560px){main{padding:0 12px}.grid2{grid-template-columns:1fr}.metric{font-size:24px}}
+
+.login-overlay{position:fixed;inset:0;background:#101d32c9;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px}
+.login-card{background:#fff;width:min(420px,100%);padding:30px;border-radius:18px;box-shadow:0 24px 70px #0004;position:relative}
+.login-card h2{font-size:22px;margin:12px 0}.login-mark{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#18385d,#5d83c7);color:#fff;display:grid;place-items:center;font-weight:900;letter-spacing:1px}
+.close-login{position:absolute;right:15px;top:12px;border:0;background:#f0f3f8;border-radius:50%;width:30px;height:30px;font-size:20px;cursor:pointer}
+.tiny-note{font-size:10px;color:#9aa5b5;margin-top:14px;line-height:1.4}
+.chart-wrap{width:100%;overflow:auto}.chart-wrap svg{display:block;width:100%;min-width:300px;height:auto}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#64748b;margin-top:8px}
+.chart-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:#315efb;margin-right:5px}
+.chart-legend span:nth-child(2):before{background:#16a078}.chart-legend span:nth-child(3):before{background:#d69a32}.chart-legend span:nth-child(4):before{background:#8b72ce}
+.admin-only{display:none}
+body.admin-mode .admin-only{display:inline-flex}
+body.admin-mode nav .admin-only{display:block}
+@media(max-width:560px){.login-card{padding:22px}}
+</style></head>
+<body>
+<header><div><div class="brand">MHN <span>Learning Hub</span></div><div class="sub">CIT Programming & Foundations · Managed by Muhammad Hammad Naveed</div></div><div class="toolbar"><button class="admin-only" onclick="resetDemo()">Reset Sample Data</button><button class="admin-only" onclick="exportCSV()">Export CSV ↓</button><button id="adminAccessBtn" onclick="openAdminLogin()">Administrator Login</button></div></header>
+<nav>
+<button class="admin-only" data-page="dashboard">Dashboard</button><button class="admin-only" data-page="students">All Students</button><button class="active" data-page="verify">Student Verification</button><button class="admin-only" data-page="add">Add Student</button><button class="admin-only" data-page="rules">Certificate Rules</button><button class="admin-only" data-page="reports">Analytics & Reports</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h1>Administrator Dashboard</h1><p class="lead">Student progress, course performance and certificate readiness.</p>
+<div class="notice"><b>Sample data notice:</b> The current student records are fictional examples. Records are saved in this browser only.</div>
+<div class="cards">
+<div class="card"><div class="metric-label">Total Students</div><div class="metric" id="total">0</div><div class="metric-note">In this demo batch</div></div>
+<div class="card"><div class="metric-label">Certificate Eligible</div><div class="metric" id="eligible">0</div><div class="metric-note">All criteria passed</div></div>
+<div class="card"><div class="metric-label">Not Eligible</div><div class="metric" id="notEligible">0</div><div class="metric-note">One or more criteria failed</div></div>
+<div class="card"><div class="metric-label">Course Completed</div><div class="metric" id="completed">0</div><div class="metric-note">Marked completed</div></div>
+<div class="card"><div class="metric-label">Currently Active</div><div class="metric" id="active">0</div><div class="metric-note">Still studying</div></div>
+</div>
+<div class="grid2">
+<div class="panel"><div class="panel-head"><h2>Certificate Eligibility</h2><span class="muted">Live calculation</span></div><div id="eligibilitySummary"></div></div>
+<div class="panel"><div class="panel-head"><h2>Course Details</h2></div><p><b>CIT Programming and Foundations</b></p><p class="muted">Demo batch: CIT-PF-2026-A</p><p class="muted">Evaluation checks attendance, assignment submission and quiz performance.</p><span class="pill info">Demo policy settings</span></div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Batch Performance Overview</h2><span class="muted">Average scores</span></div><div id="batchAnalytics"></div></div>
+<div class="panel"><div class="panel-head"><h2>Students needing attention</h2><button class="btn secondary" onclick="go('students')">View all</button></div><div id="attention" class="table-wrap"></div></div>
+</section>
+
+<section id="students" class="page">
+<h1>Student Records & Certificate Status</h1><p class="lead">See each student's attendance, assignments, quiz marks and eligibility reasons.</p>
+<div class="panel"><div class="panel-head"><div class="toolbar"><input id="search" placeholder="Search student..." style="max-width:260px"><select id="eligFilter"><option value="">All eligibility</option><option value="yes">Eligible</option><option value="no">Not eligible</option></select></div><button class="btn secondary" onclick="exportCSV()">Export CSV</button></div><div id="studentTable" class="table-wrap"></div></div>
+</section>
+
+
+<section id="verify" class="page">
+<h1>Student Portal · Certificate Verification</h1>
+<p class="lead">Students can enter their roll number to view their own course record and certificate status.</p>
+<div class="panel">
+  <div class="notice"><b>Student access:</b> Enter your roll number to view the sample academic record and certificate decision. Only the administrator can add, edit or delete records in this prototype.</div>
+  <div class="grid2">
+    <div class="field"><label for="lookupRoll">Enter Roll Number</label><input id="lookupRoll" placeholder="e.g. 1023"></div>
+    <div class="field" style="display:flex;align-items:end"><button class="btn" type="button" onclick="lookupStudent()">Find My Record</button></div>
+  </div>
+  <p class="muted">Sample roll numbers: 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031, 1032.</p>
+  <div id="lookupResult"><div class="empty">Enter your demo roll number to view your record.</div></div>
+</div>
+<div id="certificateArea"></div>
+</section>
+
+<section id="add" class="page">
+<h1 id="formTitle">Add Student Record</h1><p class="lead">Enter a student's course progress. The portal calculates certificate eligibility automatically.</p>
+<div class="panel"><form id="studentForm"><input id="sid" type="hidden">
+<div class="grid2">
+<div class="field"><label>Student full name *</label><input id="name" required placeholder="e.g. Hammad Naveed"></div>
+<div class="field"><label>Student ID</label><input id="studentId" placeholder="e.g. CIT-001"></div>
+<div class="field"><label>Phone (optional)</label><input id="phone" placeholder="03xx-xxxxxxx"></div>
+<div class="field"><label>Batch</label><input id="batch" value="CIT-PF-2026-A"></div>
+<div class="field"><label>Attendance percentage *</label><input id="attendance" type="number" min="0" max="100" step="0.1" required placeholder="e.g. 82"></div>
+<div class="field"><label>Assignments submitted *</label><input id="submitted" type="number" min="0" step="1" required></div>
+<div class="field"><label>Total required assignments *</label><input id="totalAssignments" type="number" min="1" step="1" required></div>
+<div class="field"><label>Quizzes attempted *</label><input id="attempted" type="number" min="0" step="1" required></div>
+<div class="field"><label>Total required quizzes *</label><input id="totalQuizzes" type="number" min="1" step="1" required></div>
+<div class="field"><label>Quiz average marks (%) *</label><input id="quizMarks" type="number" min="0" max="100" step="0.1" required></div>
+<div class="field"><label>Course progress status</label><select id="status"><option>Active</option><option>Completed</option><option>Pending</option><option>Dropped</option></select></div>
+</div>
+<div class="panel" style="background:#f8faff">
+  <h2>Student Profile Picture</h2>
+  <p class="muted">Administrator can upload or replace the student's photo. It will appear on the certificate.</p>
+  <div class="grid2" style="align-items:center">
+    <div class="field"><label for="studentPhoto">Upload student picture</label><input id="studentPhoto" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted">Use JPG, PNG or WebP. The image is resized before saving.</p><button class="btn secondary small" type="button" onclick="removeStudentPhoto()">Remove picture</button></div>
+    <div style="text-align:center"><img id="photoPreview" alt="Student photo preview" style="display:none;width:116px;height:116px;object-fit:cover;border-radius:50%;border:4px solid #d8c18d;box-shadow:0 4px 16px #1d355722"><div id="photoPlaceholder" class="muted">No picture selected</div></div>
+  </div>
+</div>
+<div class="field"><label>Notes (optional)</label><textarea id="notes" placeholder="Follow-up or instructor notes"></textarea></div>
+<button class="btn" type="submit" id="submitBtn">Save Student</button> <button class="btn secondary" type="button" onclick="clearForm()">Clear</button>
+</form></div>
+</section>
+
+<section id="rules" class="page">
+<h1>Certificate Eligibility Rules</h1><p class="lead">The demo uses the following sample criteria to decide eligibility.</p>
+<div class="panel">
+<div class="notice">These are configurable sample rules. Confirm the official course requirements with the relevant institute before making real certificate decisions.</div>
+<div class="grid2">
+<div class="field"><label>Minimum attendance percentage (must be greater than)</label><input id="ruleAttendance" type="number" min="0" max="100" value="75"></div>
+<div class="field"><label>Minimum quiz average (%)</label><input id="ruleQuiz" type="number" min="0" max="100" value="50"></div>
+</div><p class="muted">All required assignments must be submitted. All required quizzes must be attempted. Attendance must be strictly greater than the configured percentage.</p><button class="btn" onclick="saveRules()">Save Rules & Recalculate</button>
+</div>
+<div class="panel"><h2>How the decision works</h2><p><span class="pill yes">Eligible</span> Student meets every requirement.</p><p><span class="pill no">Not eligible</span> One or more requirements are not met. The system displays each reason.</p><p class="muted">This portal only tracks the sample criteria; final certificate approval remains with the institute.</p></div>
+</section>
+
+<section id="reports" class="page">
+<h1>Analytics & Reports</h1><p class="lead">Batch-level insights and a separate performance chart for each student.</p>
+<div class="cards">
+<div class="card"><div class="metric-label">Average Attendance</div><div class="metric" id="avgAttendance">0%</div></div>
+<div class="card"><div class="metric-label">Average Quiz Score</div><div class="metric" id="avgQuiz">0%</div></div>
+<div class="card"><div class="metric-label">Assignment Completion</div><div class="metric" id="avgAssignments">0%</div></div>
+</div><div class="panel"><div class="panel-head"><h2>Individual Student Analytics</h2><select id="analyticsStudent" style="max-width:280px"></select></div><div id="individualAnalytics"></div></div>
+<div class="panel"><h2>Student-wise eligibility report</h2><div id="reportTable" class="table-wrap"></div></div>
+</section>
+</main><footer>MHN Learning Hub · A student-management prototype by Muhammad Hammad Naveed · Sample records only</footer>
+
+<div id="adminLogin" class="login-overlay" style="display:none">
+  <div class="login-card">
+    <button class="close-login" onclick="closeAdminLogin()" aria-label="Close">×</button>
+    <div class="login-mark">MHN</div><h2>Administrator Access</h2>
+    <p class="muted">Sign in to manage student records, course rules and reports.</p>
+    <label for="adminPassword">Administrator password</label>
+    <input id="adminPassword" type="password" placeholder="Enter administrator password">
+    <p id="loginError" class="reason"></p>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="adminLogin()">Sign in as administrator</button>
+    <p class="tiny-note">Prototype access only. Change the demo password in the source before sharing.</p>
+  </div>
+</div>
+<script>
+const seed=[
+{id:'s1',studentId:'1023',name:'Muhammad Hammad Naveed',phone:'',batch:'CIT-PF-2026-A',attendance:92,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:84,status:'Completed',notes:'All demo requirements met.'},
+{id:'s2',studentId:'1024',name:'Arsalan',phone:'',batch:'CIT-PF-2026-A',attendance:68,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:78,status:'Completed',notes:'Attendance below threshold.'},
+{id:'s3',studentId:'1025',name:'Ali',phone:'',batch:'CIT-PF-2026-A',attendance:88,submitted:6,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:76,status:'Active',notes:'Some assignments missing.'},
+{id:'s4',studentId:'1026',name:'Ahmed',phone:'',batch:'CIT-PF-2026-A',attendance:86,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:32,status:'Completed',notes:'Quiz score below sample pass mark.'},
+{id:'s5',studentId:'1027',name:'Ayesha Khan',phone:'',batch:'CIT-PF-2026-A',attendance:79,submitted:10,totalAssignments:10,attempted:5,totalQuizzes:8,quizMarks:72,status:'Active',notes:'Some quizzes not attempted.'},
+{id:'s6',studentId:'1028',name:'Usman Raza',phone:'',batch:'CIT-PF-2026-A',attendance:75,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:81,status:'Completed',notes:'Attendance is exactly 75%; rule requires above 75%.'},
+{id:'s7',studentId:'1029',name:'Fatima Noor',phone:'',batch:'CIT-PF-2026-A',attendance:95,submitted:9,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:91,status:'Active',notes:'One assignment outstanding.'},
+{id:'s8',studentId:'1030',name:'Bilal Ahmed',phone:'',batch:'CIT-PF-2026-A',attendance:83,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:63,status:'Completed',notes:'All demo requirements met.'},
+{id:'s9',studentId:'1031',name:'Zainab Ali',phone:'',batch:'CIT-PF-2026-A',attendance:54,submitted:4,totalAssignments:10,attempted:3,totalQuizzes:8,quizMarks:28,status:'Dropped',notes:'Multiple requirements not met.'},
+{id:'s10',studentId:'1032',name:'Hamza Sheikh',phone:'',batch:'CIT-PF-2026-A',attendance:81,submitted:10,totalAssignments:10,attempted:8,totalQuizzes:8,quizMarks:49,status:'Completed',notes:'Quiz average just below sample pass mark.'}
+];
+const ADMIN_PASSWORD='MHN@2026!'; // Change this demo password before sharing the file.
+let isAdmin=sessionStorage.getItem('mhn_admin_session')==='active';
+let students=JSON.parse(localStorage.getItem('mhn_learning_hub_students')||'null')||seed;
+let rules=JSON.parse(localStorage.getItem('mhn_learning_hub_rules')||'null')||{attendance:75,quiz:50};
+let pendingPhotoData=null;
+function showPhotoPreview(data){
+ const img=$('photoPreview'),placeholder=$('photoPlaceholder');
+ if(data){img.src=data;img.style.display='inline-block';placeholder.style.display='none';}
+ else{img.removeAttribute('src');img.style.display='none';placeholder.style.display='block';}
+}
+function removeStudentPhoto(){pendingPhotoData='';$('studentPhoto').value='';showPhotoPreview(null);}
+function resizePhoto(file){
+ return new Promise((resolve,reject)=>{
+  if(!file || !file.type.startsWith('image/')){reject(new Error('Please choose an image file.'));return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    const max=480,scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',0.78));
+   };
+   img.onerror=()=>reject(new Error('Could not read this image.'));
+   img.src=reader.result;
+  };
+  reader.onerror=()=>reject(new Error('Could not load the selected image.'));
+  reader.readAsDataURL(file);
+ });
+};
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('mhn_learning_hub_students',JSON.stringify(students));localStorage.setItem('mhn_learning_hub_rules',JSON.stringify(rules));render()}
+function evaluate(s){let reasons=[];if(Number(s.attendance)<=Number(rules.attendance))reasons.push(`Attendance ${s.attendance}% is not above ${rules.attendance}%.`);if(Number(s.submitted)<Number(s.totalAssignments))reasons.push(`Assignments incomplete: ${s.submitted}/${s.totalAssignments} submitted.`);if(Number(s.attempted)<Number(s.totalQuizzes))reasons.push(`Quizzes incomplete: ${s.attempted}/${s.totalQuizzes} attempted.`);if(Number(s.quizMarks)<Number(rules.quiz))reasons.push(`Quiz average ${s.quizMarks}% is below ${rules.quiz}%.`);return {ok:reasons.length===0,reasons}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(id){if(['dashboard','students','add','rules','reports'].includes(id)&&!isAdmin){alert('Administrator login is required for this section.');return}document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function statusBadge(s){let e=evaluate(s);return e.ok?'<span class="pill yes">Eligible</span>':'<span class="pill no">Not eligible</span>'}
+function rows(list){if(!list.length)return '<div class="empty">No matching students.</div>';return `<table><thead><tr><th>Student</th><th>Attendance</th><th>Assignments</th><th>Quizzes</th><th>Quiz Avg.</th><th>Course Status</th><th>Certificate</th><th>Actions</th></tr></thead><tbody>${list.map(s=>{let e=evaluate(s);return `<tr><td><b>${esc(s.name)}</b><br><span class="muted">${esc(s.studentId||'')}</span></td><td>${s.attendance}%</td><td>${s.submitted}/${s.totalAssignments}</td><td>${s.attempted}/${s.totalQuizzes}</td><td>${s.quizMarks}%</td><td><span class="pill info">${esc(s.status)}</span></td><td>${statusBadge(s)}<div class="${e.ok?'good':'reason'}">${e.ok?'All criteria passed':e.reasons.map(esc).join('<br>')}</div></td><td>${isAdmin?`<div class="toolbar"><button class="btn secondary small" onclick="editStudent('${s.id}')">Edit Profile</button><button class="btn danger small" onclick="removeStudent('${s.id}')">Delete</button></div>`:'<span class="muted">Admin only</span>'}<button class="btn secondary small" onclick="showStudentAnalytics('${s.id}')">Analytics</button></td></tr>`}).join('')}</tbody></table>`}
+
+function chartSvg(s){
+  const vals=[Math.max(0,Math.min(100,Number(s.attendance)||0)),
+    s.totalAssignments?Math.max(0,Math.min(100,Number(s.submitted)/Number(s.totalAssignments)*100)):0,
+    s.totalQuizzes?Math.max(0,Math.min(100,Number(s.attempted)/Number(s.totalQuizzes)*100)):0,
+    Math.max(0,Math.min(100,Number(s.quizMarks)||0))];
+  const labels=['Attendance','Assignments','Quizzes','Quiz score'], colors=['#315efb','#16a078','#d69a32','#8b72ce'];
+  const bars=vals.map((v,i)=>{let x=76+i*150,h=v*1.55,y=190-h;return `<rect x="${x}" y="${y}" width="66" height="${h}" rx="7" fill="${colors[i]}"/><text x="${x+33}" y="212" text-anchor="middle" font-size="11" fill="#52627a">${labels[i]}</text><text x="${x+33}" y="${Math.max(16,y-8)}" text-anchor="middle" font-size="12" font-weight="700" fill="#24344d">${Math.round(v)}%</text>`}).join('');
+  return `<div class="chart-wrap"><svg viewBox="0 0 700 235" role="img" aria-label="Performance chart for ${esc(s.name)}"><line x1="45" y1="190" x2="665" y2="190" stroke="#dce4ef"/><line x1="45" y1="112.5" x2="665" y2="112.5" stroke="#edf1f6" stroke-dasharray="4 5"/><line x1="45" y1="35" x2="665" y2="35" stroke="#edf1f6" stroke-dasharray="4 5"/><text x="8" y="194" font-size="10" fill="#8090a5">0</text><text x="4" y="116" font-size="10" fill="#8090a5">50</text><text x="4" y="39" font-size="10" fill="#8090a5">100</text>${bars}</svg></div><div class="chart-legend"><span>Attendance</span><span>Assignments submitted</span><span>Quizzes attempted</span><span>Quiz average</span></div>`;
+}
+function showStudentAnalytics(id){
+ const s=students.find(x=>x.id===id); if(!s)return;
+ go('reports'); $('analyticsStudent').value=id; renderIndividualAnalytics();
+}
+function renderIndividualAnalytics(){
+ const id=$('analyticsStudent')?.value; const s=students.find(x=>x.id===id);
+ $('individualAnalytics').innerHTML=s?`<h3 style="margin:0 0 4px">${esc(s.name)} <span class="muted">· Roll ${esc(s.studentId)}</span></h3><p class="muted">Each metric is normalized to a percentage for comparison.</p>${chartSvg(s)}<p class="muted">Attendance ${s.attendance}% · Assignments ${s.submitted}/${s.totalAssignments} · Quizzes ${s.attempted}/${s.totalQuizzes} · Quiz average ${s.quizMarks}%</p>`:'<div class="empty">No student records available.</div>';
+}
+function openAdminLogin(){ $('adminLogin').style.display='flex';$('adminPassword').value='';$('loginError').textContent=''; }
+function closeAdminLogin(){ $('adminLogin').style.display='none'; }
+function adminLogin(){
+ if($('adminPassword').value===ADMIN_PASSWORD){
+  isAdmin=true;sessionStorage.setItem('mhn_admin_session','active');document.body.classList.add('admin-mode');
+  $('adminAccessBtn').textContent='Administrator: Muhammad Hammad Naveed · Logout';$('adminAccessBtn').onclick=adminLogout;
+  closeAdminLogin();go('dashboard');render();
+ }else{$('loginError').textContent='Incorrect password. Please try again.';}
+}
+function adminLogout(){
+ isAdmin=false;sessionStorage.removeItem('mhn_admin_session');document.body.classList.remove('admin-mode');
+ $('adminAccessBtn').textContent='Administrator Login';$('adminAccessBtn').onclick=openAdminLogin;
+ go('verify');render();
+}
+function render(){
+let eligible=students.filter(s=>evaluate(s).ok).length,not=students.length-eligible,completed=students.filter(s=>s.status==='Completed').length,active=students.filter(s=>s.status==='Active').length;
+$('total').textContent=students.length;$('eligible').textContent=eligible;$('notEligible').textContent=not;$('completed').textContent=completed;$('active').textContent=active;
+$('eligibilitySummary').innerHTML=`<div style="display:flex;justify-content:space-between"><b>Eligible</b><b>${eligible} / ${students.length}</b></div><div class="barline"><span style="width:${students.length?eligible/students.length*100:0}%"></span></div><p class="muted">${not} student(s) need attention before they meet all demo criteria.</p>`;
+$('attention').innerHTML=rows(students.filter(s=>!evaluate(s).ok));
+let mean=key=>students.length?students.reduce((a,x)=>a+Number(x[key]||0),0)/students.length:0;
+let assMean=students.length?students.reduce((a,x)=>a+(x.totalAssignments?x.submitted/x.totalAssignments*100:0),0)/students.length:0;
+let quizMean=students.length?students.reduce((a,x)=>a+(x.totalQuizzes?x.attempted/x.totalQuizzes*100:0),0)/students.length:0;
+$('batchAnalytics').innerHTML=students.length?chartSvg({name:'Batch Average',attendance:mean('attendance'),submitted:assMean,totalAssignments:100,attempted:quizMean,totalQuizzes:100,quizMarks:mean('quizMarks')}):'<div class="empty">No student records.</div>';
+if($('analyticsStudent')){let old=$('analyticsStudent').value;$('analyticsStudent').innerHTML=students.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.studentId)}</option>`).join('');if(students.some(x=>x.id===old))$('analyticsStudent').value=old;renderIndividualAnalytics();}
+let q=($('search')?.value||'').toLowerCase(),f=$('eligFilter')?.value||'';
+let filtered=students.filter(s=>(!q||[s.name,s.studentId,s.batch].join(' ').toLowerCase().includes(q))&&(!f||(f==='yes'?evaluate(s).ok:!evaluate(s).ok)));
+$('studentTable').innerHTML=rows(filtered);$('reportTable').innerHTML=rows(students);
+let avg=(key)=>students.length?Math.round(students.reduce((a,s)=>a+Number(s[key]||0),0)/students.length):0;
+$('avgAttendance').textContent=avg('attendance')+'%';$('avgQuiz').textContent=avg('quizMarks')+'%';
+let ass=students.length?students.reduce((a,s)=>a+(s.totalAssignments?Number(s.submitted)/Number(s.totalAssignments):0),0)/students.length:0;$('avgAssignments').textContent=Math.round(ass*100)+'%';
+$('ruleAttendance').value=rules.attendance;$('ruleQuiz').value=rules.quiz;
+}
+$('search').addEventListener('input',render);$('eligFilter').addEventListener('change',render);
+$('studentPhoto').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{pendingPhotoData=await resizePhoto(file);showPhotoPreview(pendingPhotoData);}
+ catch(err){alert(err.message||'Unable to use this picture.');e.target.value='';}
+});
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin){alert('Administrator login required.');return}let id=$('sid').value||'s'+Date.now();let oldRecord=students.find(x=>x.id===id);let s={id,photo:pendingPhotoData!==null?pendingPhotoData:(oldRecord?.photo||''),studentId:$('studentId').value.trim(),name:$('name').value.trim(),phone:$('phone').value.trim(),batch:$('batch').value.trim(),attendance:+$('attendance').value,submitted:+$('submitted').value,totalAssignments:+$('totalAssignments').value,attempted:+$('attempted').value,totalQuizzes:+$('totalQuizzes').value,quizMarks:+$('quizMarks').value,status:$('status').value,notes:$('notes').value.trim()};if(s.attendance<0||s.attendance>100||s.quizMarks<0||s.quizMarks>100||s.submitted>s.totalAssignments||s.attempted>s.totalQuizzes){alert('Please check the percentages and assignment/quiz totals.');return}let i=students.findIndex(x=>x.id===id);if(i>=0)students[i]=s;else students.push(s);persist();clearForm();go('students');alert('Student record saved. Certificate status recalculated.')});
+function clearForm(){$('studentForm').reset();$('sid').value='';$('batch').value='CIT-PF-2026-A';$('formTitle').textContent='Add Student Record';$('submitBtn').textContent='Save Student';pendingPhotoData=null;showPhotoPreview(null);}
+function editStudent(id){if(!isAdmin){alert('Administrator login required.');return}let s=students.find(x=>x.id===id);if(!s)return;go('add');$('sid').value=s.id;for(let k of ['studentId','name','phone','batch','attendance','submitted','totalAssignments','attempted','totalQuizzes','quizMarks','status','notes'])$(k).value=s[k]??'';pendingPhotoData=s.photo||null;$('studentPhoto').value='';showPhotoPreview(s.photo||null);$('formTitle').textContent='Edit Student Profile';$('submitBtn').textContent='Update Student'}
+function removeStudent(id){if(!isAdmin){alert('Administrator login required.');return}if(confirm('Delete this student record?')){students=students.filter(s=>s.id!==id);persist()}}
+function saveRules(){if(!isAdmin){alert('Administrator login required.');return}let a=Number($('ruleAttendance').value),q=Number($('ruleQuiz').value);if(a<0||a>100||q<0||q>100){alert('Enter a percentage between 0 and 100.');return}rules={attendance:a,quiz:q};persist();alert('Rules saved. All student certificate statuses recalculated.')}
+function resetDemo(){if(!isAdmin){alert('Administrator login required.');return}if(confirm('Restore the original sample students and demo rules? Your current demo edits will be replaced.')){students=seed.map(s=>({...s}));rules={attendance:75,quiz:50};persist();clearForm();alert('Demo data restored.')}}
+function exportCSV(){let fields=['studentId','name','phone','batch','attendance','submitted','totalAssignments','attempted','totalQuizzes','quizMarks','status'];let lines=[fields.concat(['certificateStatus','reasons']).join(','),...students.map(s=>{let e=evaluate(s);return fields.map(k=>'"'+String(s[k]??'').replace(/"/g,'""')+'"').concat(['"'+(e.ok?'Eligible':'Not eligible')+'"','"'+e.reasons.join(' ')+'"']).join(',')})];let blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CIT-programming-foundations-demo-records.csv';a.click();URL.revokeObjectURL(a.href)}
+
+function lookupStudent(){
+  const roll=$('lookupRoll').value.trim();
+  const s=students.find(x=>String(x.studentId).toLowerCase()===roll.toLowerCase());
+  const area=$('lookupResult'),cert=$('certificateArea');
+  cert.innerHTML='';
+  if(!roll){area.innerHTML='<div class="empty">Please enter your roll number.</div>';return}
+  if(!s){area.innerHTML='<div class="notice">No student record found for this roll number. Please check the number or contact the course administrator.</div>';return}
+  const e=evaluate(s);
+  area.innerHTML=`
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-head"><h2>Student Profile</h2>${e.ok?'<span class="pill yes">Certificate Eligible</span>':'<span class="pill no">Certificate Not Eligible</span>'}</div>
+    <div class="grid2">
+      <div><div class="muted">Full Name</div><b>${esc(s.name)}</b></div>
+      <div><div class="muted">Roll Number</div><b>${esc(s.studentId)}</b></div>
+      <div><div class="muted">Course</div><b>CIT Programming and Foundations</b></div>
+      <div><div class="muted">Batch</div><b>${esc(s.batch)}</b></div>
+      <div><div class="muted">Course Status</div><b>${esc(s.status)}</b></div>
+      <div><div class="muted">Contact</div><b>${esc(s.phone||'Not provided in demo')}</b></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Academic Performance</h2>
+    <div class="grid2" style="margin-top:14px">
+      <div><div class="muted">Attendance</div><div class="metric">${s.attendance}%</div><span class="pill ${Number(s.attendance)>Number(rules.attendance)?'yes':'no'}">${Number(s.attendance)>Number(rules.attendance)?'Requirement met':'Below requirement'}</span></div>
+      <div><div class="muted">Assignments Submitted</div><div class="metric">${s.submitted}/${s.totalAssignments}</div><span class="pill ${s.submitted>=s.totalAssignments?'yes':'no'}">${s.submitted>=s.totalAssignments?'All submitted':'Incomplete'}</span></div>
+      <div><div class="muted">Quizzes Attempted</div><div class="metric">${s.attempted}/${s.totalQuizzes}</div><span class="pill ${s.attempted>=s.totalQuizzes?'yes':'no'}">${s.attempted>=s.totalQuizzes?'All attempted':'Incomplete'}</span></div>
+      <div><div class="muted">Quiz Average</div><div class="metric">${s.quizMarks}%</div><span class="pill ${Number(s.quizMarks)>=Number(rules.quiz)?'yes':'no'}">${Number(s.quizMarks)>=Number(rules.quiz)?'Pass':'Below pass mark'}</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Individual Performance Analytics</h2>
+    <p class="muted">Visual breakdown of this student's attendance, assignment completion, quiz attempts and quiz average.</p>
+    ${chartSvg(s)}
+  </div>
+  <div class="panel">
+    <h2>Certificate Decision</h2>
+    <div style="margin:13px 0">${e.ok?'<span class="pill yes">ELIGIBLE FOR DEMO CERTIFICATE</span>':'<span class="pill no">NOT ELIGIBLE FOR CERTIFICATE</span>'}</div>
+    ${e.ok?'<p class="good">Congratulations! All demo certificate requirements have been met.</p>':`<p class="reason"><b>Requirements not met:</b><br>${e.reasons.map(esc).join('<br>')}</p>`}
+  </div>`;
+  if(e.ok){
+    cert.innerHTML=`
+    <div class="panel certificate" style="position:relative;overflow:hidden;max-width:900px;margin:22px auto;padding:48px 34px;text-align:center;border:12px double #b99a58;background:radial-gradient(circle at top left,#fffdf5,#fff 48%,#f4f7fc);box-shadow:0 14px 35px #1b2b4518">
+      <div style="position:absolute;inset:12px;border:1px solid #d7c18e;pointer-events:none"></div>
+      <div style="font-size:12px;letter-spacing:5px;color:#9b7a36;font-weight:800">MHN LEARNING HUB</div>
+      <div style="font-size:12px;letter-spacing:2px;color:#7d8ca1;margin-top:8px">CERTIFICATE OF ACHIEVEMENT</div>
+      ${s.photo?`<img src="${s.photo}" alt="Student portrait" style="display:block;width:112px;height:112px;object-fit:cover;border-radius:50%;border:5px solid #d3b46e;padding:3px;margin:22px auto 8px;background:#fff">`:''}
+      <div style="font-size:43px;font-family:Georgia,serif;color:#1b3557;margin:25px 0 8px">Certificate of Completion</div>
+      <div style="width:110px;height:3px;background:#b99a58;margin:18px auto"></div>
+      <p style="color:#69788c;font-size:15px">This certificate is proudly presented to</p>
+      <div style="font-size:36px;font-family:Georgia,serif;font-weight:bold;color:#203b62;margin:15px">${esc(s.name)}</div>
+      <p style="color:#66758b">Roll Number <b>${esc(s.studentId)}</b> &nbsp; | &nbsp; Batch <b>${esc(s.batch)}</b></p>
+      <p style="color:#69788c;margin-top:20px">For successfully meeting the completion requirements of</p>
+      <div style="font-size:22px;font-weight:800;color:#29466e;margin:12px">CIT Programming & Foundations</div>
+      <div style="display:flex;justify-content:center;gap:48px;margin:34px auto 28px;flex-wrap:wrap">
+        <div><div style="font-size:23px;font-weight:800;color:#1d3d65">${s.attendance}%</div><div class="muted">Attendance</div></div>
+        <div><div style="font-size:23px;font-weight:800;color:#1d3d65">${s.submitted}/${s.totalAssignments}</div><div class="muted">Assignments</div></div>
+        <div><div style="font-size:23px;font-weight:800;color:#1d3d65">${s.quizMarks}%</div><div class="muted">Quiz Average</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:30px;align-items:end;margin:38px 5% 0;flex-wrap:wrap">
+        <div style="text-align:left"><div style="font-family:Georgia,serif;font-size:19px;color:#29466e">Muhammad Hammad Naveed</div><div style="border-top:1px solid #b8c3d1;padding-top:6px;font-size:11px;color:#748399">Course Administrator</div></div>
+        <div style="font-size:38px;color:#b99a58">✦</div>
+        <div style="text-align:right"><div style="font-family:Georgia,serif;font-size:17px;color:#29466e">${new Date().toLocaleDateString()}</div><div style="border-top:1px solid #b8c3d1;padding-top:6px;font-size:11px;color:#748399">Issue Date</div></div>
+      </div>
+      <div style="margin-top:30px;color:#9b7a36;font-size:10px;letter-spacing:2px;font-weight:800">SAMPLE CERTIFICATE · NOT AN OFFICIAL QUALIFICATION</div>
+      <button class="btn no-print" style="margin-top:20px" onclick="window.print()">Print Certificate</button>
+    </div>`;
+  } else {
+    cert.innerHTML='<div class="panel" style="margin-top:18px"><b>Certificate preview unavailable.</b><p class="muted">A demo certificate appears here only when all configured requirements are met.</p></div>';
+  }
+}
+$('lookupRoll').addEventListener('keydown',e=>{if(e.key==='Enter')lookupStudent()});
+
+$('analyticsStudent')?.addEventListener('change',renderIndividualAnalytics);
+if(isAdmin){document.body.classList.add('admin-mode');$('adminAccessBtn').textContent='Administrator: Muhammad Hammad Naveed · Logout';$('adminAccessBtn').onclick=adminLogout;go('dashboard');}else{go('verify');}
+render();
+</script></body></html>
